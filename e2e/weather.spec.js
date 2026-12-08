@@ -147,10 +147,12 @@ test('clearing local data removes the saved forecast and favorites', async ({ pa
 });
 test('all themes have accessible contrast for primary content', async ({ page, context }) => {
   test.setTimeout(60_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await mockWeather(context);
   await page.goto('/?city=Bucuresti'); await loaded(page);
   for (const theme of ['auto', 'light', 'neon', 'modern', 'playful']) {
     await page.locator('#theme-select').selectOption(theme);
+    await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))));
     const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
     expect(results.violations, theme).toEqual([]);
   }
